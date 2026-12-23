@@ -4,7 +4,7 @@ This app holds a household's money, documents and private notes, so reports are 
 
 ## Report a problem
 
-Please don't post the details in public. [Open an issue](https://github.com/V4ikartana/out-of-office/issues/new) titled "Security contact" that says only that you have something to report, and I'll arrange a private way to send it.
+[Report it privately on GitHub](https://github.com/V4ikartana/out-of-office/security/advisories/new). Only the maintainer sees it. Please don't open a public issue for a security problem.
 
 Say what you did, what happened and what you expected. Use a demo household: never include anyone's real data or keys. This is a one-person project, so there is no promised response time.
 

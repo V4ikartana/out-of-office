@@ -3,3 +3,6 @@ contact_links:
   - name: Deployment guide
     url: https://github.com/V4ikartana/out-of-office/blob/main/docs/DEPLOYMENT.md
     about: Setting up your own copy, with a troubleshooting table.
+  - name: Security problem
+    url: https://github.com/V4ikartana/out-of-office/security/advisories/new
+    about: Report it privately. Please don't open a public issue.
