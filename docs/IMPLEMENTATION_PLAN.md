@@ -16,6 +16,7 @@
 | Days off, festivals and birthdays (0056 to 0058) | D-087, D-088 |
 | "I'm away" (0059) | D-089 |
 | Encrypted backups from a Mac | D-090, BACKUPS |
+| Setup with the Supabase CLI, server key grants (0060) | D-091, DEPLOYMENT |
 
 ## Not built
 - A first-login tour (BR-ONB-01).

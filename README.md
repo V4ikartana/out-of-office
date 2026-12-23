@@ -1,37 +1,51 @@
-# Out of Office (OOO)
+<p align="center">
+  <img src="docs/images/hero.png" alt="Out of Office: the home screen draws the flat as four rooms, and the rooms that need you have their lights on" width="100%">
+</p>
+
+# Out of Office
+
+**A private home for the flat you share.** Rent, shared bills, groceries, meals, guests, repairs and house decisions in one app that installs on your phone. You run your own copy, and your flat's data stays in your own database.
 
 *Unfortunately, still with the same people.*
 
-A private, invite-only, mobile-first web app (PWA) that runs a shared flat for a small group of housemates: rent and shared expenses, settling up, groceries and pantry, meals, guests, household staff, repairs and service contacts, house decisions, movie nights, days off and birthdays, and an optional AI "Unpaid Intern". Built for India: money in rupees (stored as whole paise), dates in IST, UPI hand-off links.
+[![CI](https://github.com/V4ikartana/out-of-office/actions/workflows/ci.yml/badge.svg)](https://github.com/V4ikartana/out-of-office/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-3c7a00)](LICENSE)
 
-> **Status:** early. One household runs it every day. Expect rough edges, and read the setup below before you invite anyone.
+[Deploy it](docs/DEPLOYMENT.md) · [Try it on your computer](#try-it-on-your-computer) · [Features](#what-it-does) · [Security](#security-and-privacy) · [Limitations](#known-limitations)
+
+> **Status:** early. One household uses it every day. Expect rough edges. Built for India: rupees, IST and UPI hand-off links.
+
+## See it
+
+| When a room needs you, its light is on | Everyone agrees, or nothing happens | Your own AI drafts, you confirm |
+|---|---|---|
+| <img src="docs/images/home.png" alt="Home screen: a cutaway of the flat with four lit rooms, each saying what is waiting" width="260"> | <img src="docs/images/decision.png" alt="A decision to buy a dishwasher: two of three residents have agreed, with an I agree button" width="260"> | <img src="docs/images/draft.png" alt="A draft from a resident's AI app, two grocery items, waiting for the resident to press Confirm" width="260"> |
+
+The names and amounts are invented.
 
 ## What it does
 
-- **Money without arguments.** Rent allocations, shared expenses with equal, fixed, percentage, weighted or item splits, card cashback that belongs to the shared bill, a running ledger and a "who pays whom" plan. The ledger is append-only: mistakes are reversed, never edited away.
-- **Equal say.** Every resident has the same single role. Rent, splits, membership, house rules and budgets change only when every affected resident approves; silence is not consent.
-- **The house, organised.** Groceries and pantry, meal plans and opt-outs, guest notices, staff and attendance, repairs with photos, service contacts and an emergency page, polls, an asset register, a private document vault, movie night, and a move-out flow with deposit settlement.
+- **Money without arguments.** Rent shares, shared expenses with equal, fixed, percentage, weighted or item splits, and a "who pays whom" plan. Money is stored in whole paise, so a ₹1,249 bill split three ways still adds up to ₹1,249. Mistakes are reversed, never edited away.
+- **Equal say.** Every resident has the same single role. Rent, splits, membership, house rules and budgets change only when every affected resident approves. Silence is not consent.
 - **A home screen that is a home.** The flat is drawn as a cutaway: rooms light up when something needs you, and it dresses up for festivals and birthdays. Sounds, motion and decorations can each be switched off.
+- **The house, organised.** Groceries and pantry, meal plans, guest notices, household staff, repairs with photos, service contacts, emergency numbers, polls, an asset register, a document vault, movie night, and a move-out flow with deposit settlement.
 - **Knows when you're out.** "I'm away" takes you out of every meal between two dates. Days off suggest long weekends, and birthdays get a planning space the birthday person can't see until the day.
-- **Private by default.** Shared and owner-only records are explicit. No location, attendance or productivity tracking; no rankings.
-- **AI is optional and never writes on its own.** The Intern drafts a change; a resident sees a preview and confirms it. Every feature works with AI switched off.
-- **Bring your own AI app.** Each resident can connect Claude, ChatGPT or another MCP app. It sees only what that resident can see, and changes nothing until they confirm.
+- **Private by default.** Shared and owner-only records are explicit. There is no location, attendance or productivity tracking of residents, and no rankings.
+- **AI is optional and never writes on its own.** Use the built-in "Unpaid Intern", or connect Claude, ChatGPT or another app that supports MCP. It sees only what you can see, and changes nothing until you confirm. Every feature works with AI off.
 
-## How it is built
+## Put it online
 
-Next.js 16 (App Router) on Vercel, with Supabase for sign-in, Postgres and file storage. Every table has row-level security, and every write that touches money or shared state runs inside one Postgres function. Business rules live in `src/domain` as pure, unit-tested TypeScript.
+You need a Supabase account, a Vercel account and an email sender. The **[deployment guide](docs/DEPLOYMENT.md)** covers every step, with a checklist and a troubleshooting table. In short:
 
-Diagrams: [system architecture](docs/diagrams/ooo-architecture.html) and [adding a service contact](docs/diagrams/ooo-add-contact.html) (download and open in a browser). The full design is in [`docs/`](docs).
+1. Create a Supabase project and copy its three keys into `.env.local`.
+2. Create the database: `npx supabase db push --remote="$DB_URL"`.
+3. Import your copy into Vercel and add five environment variables.
+4. Turn off public sign-up, add your address, and connect your email sender.
+5. Run `npm run doctor`, then `npm run bootstrap` for one invite link per flatmate.
 
-## What you need
+## Try it on your computer
 
-- Node.js 22 or newer, and npm
-- A free [Supabase](https://supabase.com) account: one project for trying it out, a second one for your real household
-- Optional: a [Vercel](https://vercel.com) account to put it online, an OpenAI-compatible AI key, a TMDB token for movie posters
-
-## Quick start (local)
-
-**1. Get the code**
+You need Node.js 22 or newer and a free [Supabase](https://supabase.com) project that you don't mind deleting.
 
 ```bash
 git clone https://github.com/V4ikartana/out-of-office.git
@@ -40,47 +54,41 @@ npm install
 cp .env.example .env.local
 ```
 
-**2. Create a Supabase project** and copy its URL, publishable key and secret key (Project Settings → API keys) into the REQUIRED block of `.env.local`.
+1. Copy the project's URL, publishable key and secret key (Supabase → Project Settings → API keys) into `.env.local`.
+2. Create the database, using the connection string from Supabase → **Connect → Session pooler**. The first command waits for you to paste it and shows nothing:
 
-**3. Set up the database.** Build one SQL file from the migrations:
+   ```bash
+   read -rs DB_URL
+   ```
 
-```bash
-npm run db:sql
-```
+   ```bash
+   npx supabase db push --remote="$DB_URL"
+   ```
 
-Open your Supabase project → SQL Editor, paste the contents of `supabase/setup.sql` and run it once on the empty project. If the editor struggles with the size, run it with `psql` and your project's connection string instead: `psql "<connection string>" -f supabase/setup.sql`.
+3. In Supabase → Authentication, turn off "Allow new users to sign up", and set the Site URL to `http://localhost:3000` with `http://localhost:3000/**` as a Redirect URL.
+4. Check the setup, then create a demo household with yourself as its only founder:
 
-**4. Set up sign-in** in Supabase → Authentication:
+   ```bash
+   npm run doctor
+   ```
 
-- **Sign In / Providers:** keep Email on, and turn **off** "Allow new users to sign up". OOO is invite-only.
-- **URL Configuration:** set Site URL to your `NEXT_PUBLIC_APP_URL` and add `<NEXT_PUBLIC_APP_URL>/**` to the Redirect URLs.
-- **Emails → Magic Link:** include `{{ .Token }}` in the template so residents get a code they can type on a phone. Supabase's built-in sender is only for testing (a few emails an hour, project members only); add a custom SMTP sender before inviting housemates.
+   ```bash
+   npm run bootstrap -- --household "Demo Flat" --founder you@example.com
+   ```
 
-**5. Check everything**
+   Use the email address of your Supabase account. Supabase's built-in sender writes only to members of your Supabase team.
 
-```bash
-npm run doctor
-```
+5. Start the app, open the invite link it printed, and sign in with the emailed link in the same browser:
 
-It reports what is missing, one line per item, and never prints your keys.
+   ```bash
+   npm run dev
+   ```
 
-**6. Create your household and run the app**
+6. Once you have accepted the invite, add two pretend flatmates so there is someone to split a bill with:
 
-```bash
-npm run bootstrap -- --household "Our Flat" --founder you@example.com --founder housemate@example.com
-npm run dev
-```
-
-The bootstrap script sends no email. It creates the household, prints one invite link per founder for you to share yourself, and each person signs in at `http://localhost:3000` with their own email and accepts their own invite. Add `--dry-run` first to see what it will do.
-
-To try shared features alone, mark nothing as real (the default is a demo household) and add two demo housemates: `npm run demo:residents -- --household "Our Flat"`.
-
-## Put it online (Vercel)
-
-1. Import the repository into Vercel (Next.js is detected).
-2. Add the same settings from `.env.local` as Vercel environment variables, with `NEXT_PUBLIC_APP_URL` set to your `https://` address and `NEXT_PUBLIC_APP_ENV=prod`.
-3. Use a **separate** Supabase project for the live household and repeat steps 3 and 4 there.
-4. For the live household, create it with `npm run bootstrap -- --household "…" --founder … --production` from a `.env.local` that points at the live project. The script refuses to touch production without `--production`.
+   ```bash
+   npm run demo:residents -- --household "Demo Flat"
+   ```
 
 ## Optional features
 
@@ -108,12 +116,15 @@ To try shared features alone, mark nothing as real (the default is a demo househ
 
 Anyone can register an app under a trusted-looking name, so residents should allow only connections they started. The AI app's company sees whatever the app reads. To turn the feature off, remove `MCP_GATEWAY_KEY` and redeploy.
 
-## Update an existing install
+## How it is built
 
-1. Back up first.
-2. Note the last file in `supabase/migrations` that you have applied, then pull the new code and run `npm install`.
-3. In the SQL Editor, run each newer migration file in order, one at a time. Don't paste `setup.sql` again: it is only for an empty project. Run `0051`, `0052` and `0053` straight after each other, because server requests fail between the last two.
-4. Compare `.env.example` with your settings, run `npm run doctor`, and redeploy.
+Next.js 16 (App Router) and React 19 on Vercel, with Supabase for sign-in, Postgres and file storage. Every table has row-level security, and every write that touches money or shared state runs inside one Postgres function. Business rules live in `src/domain` as pure, unit-tested TypeScript.
+
+Diagrams: [system architecture](docs/diagrams/ooo-architecture.html) and [adding a service contact](docs/diagrams/ooo-add-contact.html) (download and open in a browser). The full design is in [`docs/`](docs).
+
+## Update an install
+
+Back up, pull, `npm install`, then run `npx supabase db push --remote="$DB_URL"` again: it applies only the new migrations. Details, and the route for installs made in the SQL editor, are in the [deployment guide](docs/DEPLOYMENT.md#update-an-install).
 
 ## Development
 
@@ -128,6 +139,8 @@ The database tests need no Supabase account: they apply every migration to an in
 
 ## Security and privacy
 
+To report a problem, see [`SECURITY.md`](SECURITY.md).
+
 - Keys live only in `.env.local` and your hosting settings. `.env*` files are ignored by git.
 - The publishable key is meant for the browser; row-level security protects every table. The secret key is used only by server code and the maintainer scripts.
 - Private files are stored in private buckets and served through short-lived signed links.
@@ -136,10 +149,14 @@ The database tests need no Supabase account: they apply every migration to an in
 ## Known limitations
 
 - Built for one household per deployment, in India (rupees, IST). Other currencies and time zones are not supported.
-- The database setup is a one-time paste. Updates are applied by hand, one migration file at a time.
+- Each person who runs a copy looks after their own hosting, email sender, backups and updates.
 - The backup script runs on macOS only. Restoring into a new Supabase project is documented but has not been rehearsed.
 - Connecting AI apps uses Supabase's OAuth server, which is in beta.
 - Push notifications on iPhone need iOS 16.4 or newer, with the app added to the Home Screen.
+
+## Contributing
+
+Bug reports with steps to repeat them, and small focused pull requests, are welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Two rules never bend: every resident is equal, and money is never a float.
 
 ## Licence
 

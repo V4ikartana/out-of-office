@@ -1,0 +1,11 @@
+name: Suggest something
+description: An idea for the app.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: What goes wrong in your flat today, description: The problem first. The solution can wait. }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: What would help }

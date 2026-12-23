@@ -42,13 +42,14 @@ if (url && set("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")) {
 }
 if (url && set("SUPABASE_SECRET_KEY")) {
   try {
-    // Only "table not found" means an empty database. A permission error still proves the table exists:
-    // OOO grants tables explicitly, so even the server key may not read households directly.
+    // Only "table not found" means an empty database. A permission error still proves the table exists, but
+    // then the setup scripts can't use it: that is a database without migration 0060.
     const r = await get("/rest/v1/households?select=id&limit=1", env.SUPABASE_SECRET_KEY!);
     const body = r.ok ? null : ((await r.json().catch(() => ({}))) as { code?: string; message?: string });
     if (r.status === 401) say("fail", "Supabase refused SUPABASE_SECRET_KEY: copy the secret key again");
     else if (body?.code === "PGRST205" || r.status === 404) say("fail", "Database is empty: run `npm run db:sql` and paste supabase/setup.sql into the SQL editor");
-    else if (r.ok || body?.code === "42501") say("ok", "Database is set up (households table found)");
+    else if (r.ok) say("ok", "Database is set up (households table found)");
+    else if (body?.code === "42501") say("warn", "Database is set up, but the server key can't read it, so `npm run bootstrap` would fail: run supabase/migrations/20261224006000_server_key_tables.sql in the SQL editor");
     else say("fail", `Database check answered ${r.status}: ${body?.message ?? "unknown error"}`);
   } catch (e) {
     say("fail", `Database check failed: ${(e as Error).message}`);

@@ -1,0 +1,17 @@
+name: Something is broken
+description: A bug in the app or in the setup.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Use a demo household. Please don't include real names, amounts, emails or keys. For a security problem, follow SECURITY.md instead.
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: What you did, what you saw, and what you expected. }
+    validations: { required: true }
+  - type: textarea
+    id: doctor
+    attributes: { label: Output of `npm run doctor`, description: It contains no keys., render: text }
+  - type: input
+    id: device
+    attributes: { label: Phone or browser, placeholder: "iPhone, iOS 26, installed on the Home Screen" }

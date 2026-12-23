@@ -788,3 +788,9 @@ Supabase Free has no automatic backups. A script on one resident's Mac makes an 
 - **Kept:** 30 daily and 12 monthly copies. Something a resident deletes can therefore remain in a locked backup for up to a year.
 - **Trade-off accepted:** nothing is backed up while the Mac is off. It catches up when the Mac wakes or its owner signs in.
 - **Residents must know:** a backup holds everyone's private records, and whoever has the recovery key and passphrase could read them.
+
+## D-091 New installs use the Supabase CLI, and the server key gets explicit table grants — Accepted (2026-12-24)
+- **The problem found:** Supabase projects created since mid-2026 give the server key no access to new public tables. Residents were unaffected, because every migration already grants them exactly what they need. `npm run bootstrap` and `npm run demo:residents` would have failed on every new install.
+- **Migration 0060** grants the server key only what those two scripts touch: households, invitations, memberships, profiles and adding audit entries. It gets no direct access to money tables. A test builds the whole database under the new defaults and runs the scripts' statements.
+- **Install and update with `supabase db push`.** It records which migrations ran, so an update applies only the new ones. Rehearsed on a local PostgreSQL 17 with a stand-in for Supabase's sign-in tables: 60 migrations, then a second run that changed nothing. Not rehearsed on a brand-new hosted project.
+- Installs made by pasting `setup.sql` keep updating by hand, because nothing recorded what they ran.
