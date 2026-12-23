@@ -124,45 +124,7 @@ Anyone can register an app under a trusted-looking name, so residents should all
 
 AI is one way in, not a shortcut past the rules. An assistant can read what its resident can read, and draft. Only a person's yes turns a draft into a change.
 
-```mermaid
-flowchart TB
-    R(["Resident"])
-    A["Resident's own AI app<br/>Claude, ChatGPT, other MCP apps"]
-
-    subgraph APP["Next.js 16 app on Vercel"]
-        UI["Phone app (PWA)<br/>screens and forms"]
-        INT["Unpaid Intern<br/>built-in assistant, optional"]
-        MCP["MCP server<br/>/api/mcp"]
-        T["30 allowlisted tools<br/>14 read, 16 only draft"]
-        D["Draft with an exact preview"]
-        OK{"Does the<br/>resident confirm?"}
-    end
-
-    subgraph DB["Supabase"]
-        RLS["Row-level security<br/>on every table"]
-        FN["Postgres functions<br/>one transaction per change"]
-        VOTE["Proposals<br/>everyone affected must agree"]
-        PG[("Postgres<br/>append-only money ledger, audit log")]
-    end
-
-    R --> UI
-    R --> A
-    UI --> INT
-    A -- "OAuth, as that resident" --> MCP
-    INT --> T
-    MCP --> T
-    T -- "read" --> RLS
-    T -- "draft" --> D
-    D --> OK
-    OK -- "yes: signed, short-lived, one use" --> FN
-    OK -- "no" --> X["Nothing changes"]
-    UI -- "read" --> RLS
-    UI -- "write" --> FN
-    UI -- "rent, splits, rules, members" --> VOTE
-    VOTE -- "all agreed" --> FN
-    RLS --> PG
-    FN --> PG
-```
+<img src="docs/images/architecture.png" alt="Architecture in three lanes. An AI asks: the built-in Unpaid Intern or a resident's own AI app over MCP uses 30 shared tools, of which 14 read and 16 only draft; a draft with an exact preview becomes a change only after the resident says yes. A resident taps: everyday changes go straight from the phone app. Something big: a proposal needs everyone it affects to agree. All three end in Supabase, where Postgres functions check the rules and write to an append-only money ledger and an audit log. Reads pass through row-level security." width="100%">
 
 - **One set of tools.** The Intern and outside AI apps run the same code with the same checks, signed in as the resident. Neither can approve a proposal, vote or make a payment.
 - **Consent is per person.** Each resident switches AI on for themselves, and can disconnect an app at any time.
