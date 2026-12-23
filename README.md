@@ -11,9 +11,13 @@
 [![CI](https://github.com/V4ikartana/out-of-office/actions/workflows/ci.yml/badge.svg)](https://github.com/V4ikartana/out-of-office/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-3c7a00)](LICENSE)
 
-[Deploy it](docs/DEPLOYMENT.md) · [Try it on your computer](#try-it-on-your-computer) · [Features](#what-it-does) · [Security](#security-and-privacy) · [Limitations](#known-limitations)
+[Deploy it](docs/DEPLOYMENT.md) · [Try it on your computer](#try-it-on-your-computer) · [Features](#what-it-does) · [Architecture](#architecture) · [Security](#security-and-privacy) · [Limitations](#known-limitations)
 
 > **Status:** early. One household uses it every day. Expect rough edges. Built for India: rupees, IST and UPI hand-off links.
+
+https://github.com/user-attachments/assets/705eacaa-7036-4dde-9e39-f5f59b46a901
+
+<p align="center"><sub>The launch film, 76 seconds, best with sound. <a href="https://github.com/V4ikartana/out-of-office/releases/tag/v0.1.0">Full quality and captions</a>. Voice and sound effects made with <a href="https://elevenlabs.io">ElevenLabs</a>.</sub></p>
 
 ## See it
 
@@ -116,11 +120,56 @@ cp .env.example .env.local
 
 Anyone can register an app under a trusted-looking name, so residents should allow only connections they started. The AI app's company sees whatever the app reads. To turn the feature off, remove `MCP_GATEWAY_KEY` and redeploy.
 
-## How it is built
+## Architecture
 
-Next.js 16 (App Router) and React 19 on Vercel, with Supabase for sign-in, Postgres and file storage. Every table has row-level security, and every write that touches money or shared state runs inside one Postgres function. Business rules live in `src/domain` as pure, unit-tested TypeScript.
+AI is one way in, not a shortcut past the rules. An assistant can read what its resident can read, and draft. Only a person's yes turns a draft into a change.
 
-Diagrams: [system architecture](docs/diagrams/ooo-architecture.html) and [adding a service contact](docs/diagrams/ooo-add-contact.html) (download and open in a browser). The full design is in [`docs/`](docs).
+```mermaid
+flowchart TB
+    R(["Resident"])
+    A["Resident's own AI app<br/>Claude, ChatGPT, other MCP apps"]
+
+    subgraph APP["Next.js 16 app on Vercel"]
+        UI["Phone app (PWA)<br/>screens and forms"]
+        INT["Unpaid Intern<br/>built-in assistant, optional"]
+        MCP["MCP server<br/>/api/mcp"]
+        T["30 allowlisted tools<br/>14 read, 16 only draft"]
+        D["Draft with an exact preview"]
+        OK{"Does the<br/>resident confirm?"}
+    end
+
+    subgraph DB["Supabase"]
+        RLS["Row-level security<br/>on every table"]
+        FN["Postgres functions<br/>one transaction per change"]
+        VOTE["Proposals<br/>everyone affected must agree"]
+        PG[("Postgres<br/>append-only money ledger, audit log")]
+    end
+
+    R --> UI
+    R --> A
+    UI --> INT
+    A -- "OAuth, as that resident" --> MCP
+    INT --> T
+    MCP --> T
+    T -- "read" --> RLS
+    T -- "draft" --> D
+    D --> OK
+    OK -- "yes: signed, short-lived, one use" --> FN
+    OK -- "no" --> X["Nothing changes"]
+    UI -- "read" --> RLS
+    UI -- "write" --> FN
+    UI -- "rent, splits, rules, members" --> VOTE
+    VOTE -- "all agreed" --> FN
+    RLS --> PG
+    FN --> PG
+```
+
+- **One set of tools.** The Intern and outside AI apps run the same code with the same checks, signed in as the resident. Neither can approve a proposal, vote or make a payment.
+- **Consent is per person.** Each resident switches AI on for themselves, and can disconnect an app at any time.
+- **The database enforces the rules.** Membership checks, row-level security and money rules live in Postgres, so a bug in a screen can't skip them.
+- **Business logic is plain TypeScript.** Splits, balances and dates live in `src/domain`, with no input or output, and are unit tested.
+
+Go deeper: [architecture](docs/ARCHITECTURE.md), [AI tools](docs/AI_TOOL_REGISTRY.md), [security model](docs/SECURITY_MODEL.md), [decisions](docs/DECISIONS.md). There is also an [interactive diagram](docs/diagrams/ooo-architecture.html) to download and open in a browser.
 
 ## Update an install
 
@@ -156,8 +205,8 @@ To report a problem, see [`SECURITY.md`](SECURITY.md).
 
 ## Contributing
 
-Bug reports with steps to repeat them, and small focused pull requests, are welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Two rules never bend: every resident is equal, and money is never a float.
+Bug reports with steps to repeat them, and small focused pull requests, are welcome. Bring feature ideas and integration requests to [Discussions](https://github.com/V4ikartana/out-of-office/discussions/categories/ideas). Start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Two rules never bend: every resident is equal, and money is never a float.
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Vaikartana
+[MIT](LICENSE) © 2026 Vaikartana. The licence covers the code and documentation. The launch film is not included in it. What changed in each version is in the [changelog](CHANGELOG.md).
