@@ -1,0 +1,230 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "OOO: adding a service contact",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "happy",
+        "label": "Saved",
+        "focus": [
+          "fill",
+          "proxy",
+          "action",
+          "rules",
+          "rpc",
+          "redirect",
+          "result"
+        ],
+        "note": "From tapping Add contact to the confirmation under the button."
+      },
+      {
+        "id": "refusals",
+        "label": "Refused",
+        "focus": [
+          "rules",
+          "rpc",
+          "redirect",
+          "result"
+        ],
+        "note": "A bad field or a failed save comes back as a message in view, never silently."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "phone",
+      "label": "Resident's phone"
+    },
+    {
+      "id": "app",
+      "label": "Next.js app on Vercel (proxy, action, domain rules)"
+    },
+    {
+      "id": "db",
+      "label": "Postgres on Supabase"
+    }
+  ],
+  "phases": [
+    {
+      "id": "request",
+      "label": "Request",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "checks",
+      "label": "Check + save",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "answer",
+      "label": "Answer",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "fill",
+    "proxy",
+    "action",
+    "rules",
+    "rpc",
+    "redirect",
+    "result"
+  ],
+  "nodes": [
+    {
+      "id": "fill",
+      "lane": "phone",
+      "col": 0,
+      "type": "frontend",
+      "label": "Add a contact",
+      "sublabel": "name \u00b7 kind \u00b7 phone",
+      "width": 140
+    },
+    {
+      "id": "result",
+      "lane": "phone",
+      "col": 5,
+      "type": "frontend",
+      "label": "Result in view",
+      "sublabel": "under the button",
+      "width": 140
+    },
+    {
+      "id": "proxy",
+      "lane": "app",
+      "col": 1,
+      "type": "security",
+      "label": "proxy.ts",
+      "sublabel": "session check",
+      "width": 140
+    },
+    {
+      "id": "action",
+      "lane": "app",
+      "col": 2,
+      "type": "backend",
+      "label": "saveContact",
+      "sublabel": "server action",
+      "width": 140
+    },
+    {
+      "id": "redirect",
+      "lane": "app",
+      "col": 5,
+      "type": "backend",
+      "label": "Redirect",
+      "sublabel": "?saved=1 or ?error=\u2026",
+      "width": 140
+    },
+    {
+      "id": "rules",
+      "lane": "app",
+      "col": 3,
+      "type": "backend",
+      "label": "buildContact",
+      "sublabel": "normalisePhone first",
+      "tag": "pure",
+      "width": 140
+    },
+    {
+      "id": "rpc",
+      "lane": "db",
+      "col": 4,
+      "type": "database",
+      "label": "save_contact",
+      "sublabel": "member check \u00b7 audit",
+      "tag": "RLS",
+      "width": 140
+    }
+  ],
+  "edges": [
+    {
+      "id": "tap",
+      "from": "fill",
+      "to": "proxy",
+      "label": "POST",
+      "variant": "emphasis"
+    },
+    {
+      "id": "allowed",
+      "from": "proxy",
+      "to": "action",
+      "variant": "emphasis"
+    },
+    {
+      "id": "check",
+      "from": "action",
+      "to": "rules",
+      "label": "clean + check",
+      "variant": "emphasis"
+    },
+    {
+      "id": "save",
+      "from": "rules",
+      "to": "rpc",
+      "label": "valid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "saved",
+      "from": "rpc",
+      "to": "redirect",
+      "label": "new id",
+      "variant": "emphasis"
+    },
+    {
+      "id": "show",
+      "from": "redirect",
+      "to": "result",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bad-field",
+      "from": "rules",
+      "to": "redirect",
+      "label": "bad field",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "db-error",
+      "from": "rpc",
+      "to": "redirect",
+      "label": "error",
+      "role": "error",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Pasted numbers",
+      "items": [
+        "normalisePhone drops hidden direction marks, special spaces, dashes and dots",
+        "Letters and stray symbols are still refused"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Database is the guard",
+      "items": [
+        "save_contact checks membership, applies the same phone rule and writes an audit row",
+        "Everyone in the flat sees the same list"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Never silent",
+      "items": [
+        "Success or error shows under the button and scrolls into view",
+        "Fixed and released on 17 Dec 2026"
+      ]
+    }
+  ]
+}

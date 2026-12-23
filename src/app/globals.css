@@ -1,0 +1,485 @@
+@import "tailwindcss";
+
+/* Design tokens — docs/DESIGN_SYSTEM.md §2 (contrast ratios verified there). */
+:root {
+  /* Dark by default (D-040), concept-board palette (D-041): near-black canvas, graphite cards, lime for action and
+     selection. Light mode (D-075) is below. Contrast for every pairing is in docs/DESIGN_SYSTEM.md §2.3. */
+  --bg: #0e1114;
+  --surface: #171b20;
+  --surface-raised: #1f242a;
+  --surface-sunken: #090b0d;
+  --text: #f8f9f4;
+  --text-muted: #a4aab2;
+  --border: #2a2f35;
+  --border-strong: #6a717b;
+  --accent: #c6ff00;
+  --accent-ink: #0e1114;
+  --accent-soft: #242e0e;
+  --accent-text: #c6ff00;
+  --positive: #8edb8a;
+  --negative: #ff8f85;
+  --warning: #f2c15a;
+  --warning-soft: #33290f;
+  --danger: #ff7a70;
+  --focus: #c6ff00;
+  --inverse-surface: #f8f9f4;
+  --inverse-text: #0e1114;
+  /* Popcorn gold (concept board 3): a warm second accent for illustrations and stickers, never body text on light. */
+  --gold: #ffd67a;
+  --gold-soft: #2e2512;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
+  --color-inverse: var(--inverse-surface);
+  --color-inverse-ink: var(--inverse-text);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+/* Headings use the display face; body text stays on the system face for speed and legibility. */
+h1,
+h2 {
+  font-family: var(--font-display);
+}
+/* A soft lime glow behind feature cards and the active tab, as in the brand mockups. */
+.glow-accent {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 8px 32px -12px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.card {
+  background: var(--surface);
+  border-radius: 14px;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* ── Soul layer (D-053): motion, glow and doodles. All CSS; switched off by prefers-reduced-motion below. ── */
+
+/* Every page's sections rise in, one after another. */
+.stagger > * {
+  animation: ooo-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 150ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(6) { animation-delay: 250ms; }
+.stagger > *:nth-child(7) { animation-delay: 300ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 350ms; }
+@keyframes ooo-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Things you can tap give a little when pressed. */
+.press, a.card, button.card {
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.16s, border-color 0.16s;
+}
+.press:active, a.card:active, button.card:active {
+  transform: scale(0.975);
+}
+
+/* Every button gives a little too, and form fields light up lime when you're in them. */
+button:not(:disabled) {
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.16s, box-shadow 0.2s;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  transition: box-shadow 0.2s;
+}
+
+/* A hand-drawn stroke that draws itself in. */
+.draw {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: ooo-draw 0.9s 0.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+@keyframes ooo-draw { to { stroke-dashoffset: 0; } }
+
+/* The little "ta-da" lines next to titles and stickers. */
+.wiggle { animation: ooo-wiggle 2.6s ease-in-out infinite; transform-origin: 0% 100%; transform-box: fill-box; }
+@keyframes ooo-wiggle {
+  0%, 70%, 100% { transform: rotate(0) scale(1); }
+  78% { transform: rotate(-8deg) scale(1.12); }
+  86% { transform: rotate(6deg) scale(0.96); }
+}
+.bob { animation: ooo-bob 3.2s ease-in-out infinite; }
+@keyframes ooo-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.blink { animation: ooo-blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes ooo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.wave { display: inline-block; animation: ooo-wave 2.4s ease-in-out 0.6s 2; transform-origin: 70% 80%; }
+@keyframes ooo-wave {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-8deg); }
+}
+.flicker { animation: ooo-flicker 5s ease-in-out infinite; }
+@keyframes ooo-flicker { 0%, 100% { opacity: 1; } 47% { opacity: 0.85; } 50% { opacity: 0.55; } 53% { opacity: 0.9; } }
+.hop { animation: ooo-hop 2.8s cubic-bezier(0.3, 0, 0.3, 1) infinite; transform-box: fill-box; }
+@keyframes ooo-hop { 0%, 60%, 100% { transform: translateY(0); } 72% { transform: translateY(-7px) rotate(25deg); } 84% { transform: translateY(0); } }
+.pop-in { animation: ooo-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes ooo-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.pulse-glow { animation: ooo-pulse 2.4s ease-in-out infinite; }
+@keyframes ooo-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* Bars fill from the left once the card is in. */
+.grow-x { transform-origin: left; animation: ooo-grow 0.9s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ooo-grow { from { transform: scaleX(0); } }
+
+/* Loading placeholders shimmer instead of sitting there. */
+.shimmer {
+  background: linear-gradient(100deg, var(--surface) 30%, var(--surface-raised) 50%, var(--surface) 70%);
+  background-size: 250% 100%;
+  animation: ooo-shimmer 1.4s linear infinite;
+}
+@keyframes ooo-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* A lime spine on cards that matter, as in the Cost Centre mockup. */
+.spine { box-shadow: inset 3px 0 0 var(--accent); }
+/* Soft lime light pooling in a corner of a card. */
+.halo { position: relative; overflow: hidden; isolation: isolate; }
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: auto -30% -60% auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%);
+  z-index: -1;
+  pointer-events: none;
+}
+.halo-gold::before { background: radial-gradient(circle, color-mix(in srgb, var(--gold) 22%, transparent), transparent 65%); }
+
+/* ── The living flat (D-085): the drawing behind the pages, the panel that slides over it, and the props in the rooms. ── */
+:root {
+  --sky: #131731; /* night, until the phone works out the hour in India */
+  --settle: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --bounce: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --paper: #f6f2e6;
+  --paper-ink: #22242a;
+  --fw: min(100vw, 480px);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --settle: linear(0,0.0224,0.0791,0.1571,0.2466,0.3402,0.4327,0.5206,0.6016,0.6744,0.7385,0.7938,0.8407,0.8799,0.9121,0.938,0.9585,0.9745,0.9866,0.9955,1.0019,1.0062,1.0089,1.0105,1.0111,1.011,1.0105,1.0097,1.0088,1.0077,1.0067,1.0057,1.0048,1.0039,1.0032,1.0025,1.002,1.0015,1.0011,1.0008,1);
+    --bounce: linear(0,0.0344,0.1239,0.2495,0.3942,0.5439,0.6876,0.8172,0.9277,1.0164,1.0827,1.1276,1.1533,1.1628,1.1593,1.1462,1.1266,1.1034,1.079,1.0553,1.0336,1.015,0.9998,0.9883,0.9803,0.9756,0.9736,0.9738,0.9757,0.9787,0.9824,0.9864,0.9903,0.9939,0.997,0.9996,1.0016,1.003,1.0039,1.0043,1);
+  }
+}
+/* The sky and the rooms are dark in every theme, so anything on them uses the dark tokens. */
+.on-sky {
+  --text: #f8f9f4;
+  --text-muted: #d5d9de;
+  --accent-text: #c6ff00;
+  --accent: #c6ff00;
+  --bg: #0e1114;
+  --border: #ffffff33;
+  --focus: #c6ff00;
+}
+/* Paper is light in every theme. */
+.paper {
+  --text: #22242a;
+  --text-muted: #55585f;
+  --accent-text: #3f5a00;
+  --border: #cfc8b4;
+  --border-strong: #77736a;
+  --positive: #1e6b34;
+  --negative: #a5281a;
+  --focus: #3f5a00;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: 4px;
+}
+.paper-lines > li { padding: 0.45rem 0; border-top: 2px dashed #cfc8b4; }
+
+.flat { position: relative; display: flex; flex: 1; flex-direction: column; }
+.flat-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--fw) * 1.62);
+  overflow: hidden;
+  overflow: clip;
+  background: var(--sky);
+  transition: background-color 0.7s;
+}
+.flat-stage[data-depth="plain"] { display: none; }
+.flat-world { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; overflow: visible; }
+.flat-orb { transition: cx 1s, cy 1s, fill 0.7s; }
+.flat-stars, .flat-bulbs { transition: opacity 0.7s; }
+/* Festive looks (D-087). Off per phone in Display; a preview still shows. Quiet days don't move. */
+html[data-festive="off"] .flat-look { display: none; }
+html:not([data-festive="off"]) .flat-world[data-own-moon] .flat-orb { opacity: 0; }
+/* The sky is busy on these days, so the Intern's sign gets a backing. */
+html:has(.flat-look) .flat-door[data-room="intern"] :is(.flat-sign, .flat-fact) { background: #070912b8; padding: 0 0.4rem; border-radius: 3px; }
+.fx-flicker { animation: fx-flicker 2.6s ease-in-out infinite; }
+.fx-twinkle { transform-box: fill-box; transform-origin: center; animation: fx-twinkle 3.2s ease-in-out infinite; }
+.fx-sway { transform-origin: 0 0; animation: fx-sway 5s ease-in-out infinite; }
+.flat-look[data-quiet] * { animation: none !important; }
+@keyframes fx-flicker { 0%, 100% { opacity: 1; } 40% { opacity: 0.82; } 55% { opacity: 0.96; } 70% { opacity: 0.78; } }
+@keyframes fx-twinkle { 0%, 100% { transform: scale(0.9); opacity: 0.75; } 50% { transform: none; opacity: 1; } }
+@keyframes fx-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.flat-dim { fill: #070912; opacity: 0.6; transition: opacity 0.5s; }
+.flat-room[data-lit] .flat-dim { opacity: 0; animation: flat-strike 0.55s; }
+@keyframes flat-strike { 0% { opacity: 0.6; } 18% { opacity: 0.1; } 30% { opacity: 0.6; } 48% { opacity: 0.05; } 62% { opacity: 0.35; } 100% { opacity: 0; } }
+.flat-steam path { opacity: 0; }
+.flat-room[data-lit] .flat-steam path { animation: flat-steam 3s ease-in-out infinite; }
+.flat-steam path:nth-child(2) { animation-delay: 1s !important; }
+@keyframes flat-steam { 0% { opacity: 0; transform: translateY(6px); } 50% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-10px); } }
+.flat-room[data-lit] .flat-tv { animation: flat-tv 4s steps(1) infinite; }
+@keyframes flat-tv { 0%, 100% { opacity: 1; } 22% { opacity: 0.86; } 25% { opacity: 1; } 61% { opacity: 0.9; } 66% { opacity: 1; } }
+.flat-bot, .flat-lids { transform-box: fill-box; transform-origin: 50% 100%; }
+.flat-lids { transform-origin: 50% 50%; animation: flat-blink 5s infinite; }
+@keyframes flat-blink { 0%, 95%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+.flat-stage[data-room="intern"] .flat-bot { animation: flat-jump 0.7s 0.45s; }
+@keyframes flat-jump { 0% { transform: none; } 20% { transform: translateY(3px) scaleY(0.9); } 50% { transform: translateY(-20px); } 80% { transform: translateY(2px) scaleY(0.94); } 100% { transform: none; } }
+
+/* The page itself: a panel in the room, with the room's floor as its top edge. */
+.flat-main { --slab: #8a6a45; position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; margin-top: 104px; background: var(--bg); border-top: 7px solid var(--slab); }
+.flat-stage[data-depth="hub"] ~ .flat-main { margin-top: 236px; }
+.flat-stage[data-depth="home"] ~ .flat-main { margin-top: 0; background: none; border: 0; }
+.flat-stage[data-depth="plain"] ~ .flat-main { margin-top: 0; border: 0; }
+.flat-stage[data-room="money"] ~ .flat-main { --slab: #6d4826; }
+.flat-stage[data-room="downtime"] ~ .flat-main { --slab: #5b3a26; }
+.flat-stage[data-room="food"] ~ .flat-main { --slab: #2c4429; }
+.flat-stage[data-room="house"] ~ .flat-main { --slab: #b3925f; }
+.flat-stage[data-room="intern"] ~ .flat-main { --slab: #efe6d1; }
+.flat-column { display: flex; width: 100%; max-width: 36rem; margin: 0 auto; flex: 1; flex-direction: column; gap: 1.5rem; padding: 1.5rem 1rem calc(140px + env(safe-area-inset-bottom)); }
+.flat-stage[data-depth="home"] ~ .flat-main > .flat-column { max-width: none; gap: 0; padding: 0; }
+.flat-column > .flat-home, .flat-column > .flat-below { animation: none; }
+@media (min-width: 64rem) {
+  .flat-column { max-width: 48rem; padding: 2.5rem 2rem 4rem; }
+}
+@media print {
+  .flat-main { margin: 0 !important; border: 0; }
+  .flat-column { max-width: none; padding: 0; }
+}
+.flat-up { position: absolute; left: 0.75rem; top: 0.75rem; display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; border-radius: 9999px; background: #0b0d12; padding: 0 1rem; font-size: 0.875rem; font-weight: 600; color: #fff; }
+
+/* Home: words and links laid over the drawing. */
+.flat-home { position: relative; width: var(--fw); height: calc(var(--fw) * 1.6); margin: 0 auto; flex: none; color: #fff; }
+.flat-hello { position: absolute; left: 5.6%; top: 0.5rem; z-index: 1; display: flex; width: 47%; height: 27.5%; flex-direction: column; gap: 0.5rem; }
+.flat-hello h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; white-space: nowrap; }
+.flat-hello p { margin-top: 0.3rem; font-size: 0.8125rem; line-height: 1.35; }
+.flat-sos { display: inline-flex; min-height: 2.75rem; width: fit-content; align-items: center; border-radius: 0.6rem; background: #b3302a; padding: 0 0.8rem; font-size: min(0.875rem, 3.9vw); font-weight: 700; color: #fff; white-space: nowrap; }
+.flat-door { position: absolute; display: flex; flex-direction: column; padding: 0.65rem 0.7rem; border-radius: 2px; line-height: 1.25; -webkit-tap-highlight-color: transparent; }
+.flat-door:not([data-room="intern"])::before { content: ""; position: absolute; inset: 0 0 auto; z-index: -1; height: 4.4rem; background: linear-gradient(#070912b8 60%, #07091200); }
+.flat-door:active { background: #ffffff14; }
+.flat-sign { font-size: 0.84rem; font-weight: 700; }
+.flat-fact { font-size: 0.8rem; color: #eceef0; overflow-wrap: anywhere; }
+.flat-door[data-room="intern"] { align-items: flex-end; text-align: right; padding: 0.1rem 0.2rem; }
+.flat-door[data-room="house"] .flat-sign, .flat-door[data-room="house"] .flat-fact,
+.flat-door[data-room="money"] .flat-sign, .flat-door[data-room="money"] .flat-fact { max-width: 100%; }
+/* A fixed height, matched by the drawing, so the rooms' links never drift off their rooms. */
+.flat-urgent { display: grid; height: 6.75rem; flex: none; align-content: center; background: #fff; color: #7d1a14; border: 3px solid #b3302a; padding: 0 1rem; font-size: 0.95rem; }
+.flat-urgent a { display: block; min-height: 2.75rem; align-content: center; }
+.flat:has(.flat-urgent) .flat-stage { top: 6.75rem; }
+.flat-below { display: flex; flex-direction: column; gap: 2rem; background: var(--bg); padding: 1.75rem max(1.25rem, calc(50% - 17rem)) calc(140px + env(safe-area-inset-bottom)); }
+
+/* Everything in a room, by name. */
+.room-list { display: flex; flex-direction: column; margin: 0 -1rem; border-top: 1px solid var(--border); }
+.room-list > a { position: relative; display: flex; min-height: 3.75rem; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--border); padding: 0.6rem 2.5rem 0.6rem 1rem; transition: background-color 0.2s, padding 0.35s var(--bounce); }
+.room-list > a::after { content: "›"; content: "›" / ""; position: absolute; right: 1rem; top: 50%; translate: 0 -55%; font-size: 1.4rem; color: var(--text-muted); }
+.room-list > a:active { background: var(--surface-raised); padding-left: 1.6rem; }
+.room-list-title { font-weight: 600; }
+.room-list-hint { font-size: 0.8125rem; color: var(--text-muted); }
+.room-list > a[data-urgent-row] .room-list-title { color: var(--danger); }
+
+/* The light under the tabs: the leading edge moves first, so it stretches, then catches up. */
+.tab-beam { position: absolute; top: 0; height: 4px; border-radius: 0 0 4px 4px; background: var(--accent-text); pointer-events: none; transition: left 0.55s var(--settle) 0.07s, right 0.3s ease-out; }
+.tab-beam[data-back] { transition: left 0.3s ease-out, right 0.55s var(--settle) 0.07s; }
+.tab-beam[data-off] { opacity: 0; }
+.tab-beam::after { content: ""; position: absolute; inset: 4px -10px auto; height: 52px; background: linear-gradient(color-mix(in srgb, var(--accent-text) 20%, transparent), transparent); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+.tab-icon { transition: transform 0.5s var(--bounce); }
+[aria-current="page"] > .tab-icon { transform: translateY(-2px) scale(1.12); }
+
+/* Quick add: the choices spring up out of the button. */
+.fan { position: fixed; inset: auto 1rem calc(72px + max(8px, env(safe-area-inset-bottom))) auto; margin: 0; max-width: none; overflow: visible; background: none; padding: 0; color: #22242a; }
+.fan::backdrop { background: rgb(7 9 14 / 0.62); }
+.fan ul { display: grid; justify-items: end; gap: 0.6rem; margin-bottom: 0.9rem; }
+.fan li a { display: flex; min-height: 3.25rem; align-items: center; gap: 0.75rem; border-radius: 1.7rem; background: var(--paper); padding: 0.4rem 1.25rem 0.4rem 1rem; }
+.fan[open] li { animation: fan-up 0.5s var(--bounce) both; }
+.fan li:nth-child(4) { animation-delay: 0.02s !important; }
+.fan li:nth-child(3) { animation-delay: 0.04s !important; }
+.fan li:nth-child(2) { animation-delay: 0.08s !important; }
+.fan li:nth-child(1) { animation-delay: 0.12s !important; }
+@keyframes fan-up { from { transform: translateY(70px) scale(0.6); opacity: 0; } }
+.fan-close { margin-left: auto; display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 9999px; background: #c6ff00; transform: rotate(135deg); }
+.fan[open] .fan-close { animation: fan-turn 0.45s var(--bounce); }
+@keyframes fan-turn { from { transform: rotate(0); } }
+@media (min-width: 64rem) { .fan { inset: auto 2rem 2rem auto; } }
+
+/* Digits that roll to a new figure. */
+.roll { display: inline-flex; height: 1.2em; overflow: hidden; line-height: 1.2; vertical-align: bottom; white-space: pre; }
+.roll-digit > span { display: block; transition: transform 0.9s var(--settle); }
+.roll-digit > span > span { display: block; text-align: center; }
+
+/* The receipt. */
+.receipt { position: relative; z-index: 3; }
+.receipt-slot { position: relative; z-index: 2; height: 12px; margin: 0 1rem; border-radius: 8px; background: #05070a; box-shadow: 0 0 0 1px var(--border); }
+.receipt-feed { overflow: hidden; margin-top: -6px; padding: 0 2.6rem 3rem; }
+.receipt-paper { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; background: var(--paper); color: #22242a; padding: 1.4rem 1.1rem 1.6rem; font: 600 0.82rem/1.65 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px)); }
+.receipt-paper hr { margin: 0.5rem 0; border: 0; border-top: 2px dashed #b9b29c; }
+.receipt-row { display: flex; justify-content: space-between; gap: 0.5rem; }
+.receipt-total { font-size: 1.15rem; font-weight: 800; }
+.receipt-strip { position: absolute; z-index: 4; display: grid; place-items: center; background: var(--paper); color: #22242a; font: 700 0.8rem/1 ui-monospace, Menlo, monospace; pointer-events: none; }
+
+/* Tickets: choosing one tears its stub. */
+.ticket { --c: #ffb52e; position: relative; display: flex; min-height: 4rem; cursor: pointer; align-items: center; gap: 0.75rem; color: #0e1114; padding: 0 5.6rem 0 1rem; }
+.ticket:nth-of-type(3n + 2) { --c: #8fd0ff; }
+.ticket:nth-of-type(3n) { --c: #ff9fc0; }
+.ticket::before { content: ""; position: absolute; inset: 0 4.8rem 0 0; z-index: -1; border-radius: 10px 0 0 10px; background: var(--c); }
+.ticket { isolation: isolate; }
+.ticket input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: #0e1114; }
+.ticket-name { min-width: 0; flex: 1; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.ticket-stub { position: absolute; inset: 0 0 0 auto; display: grid; width: 4.8rem; place-items: center; border-left: 3px dotted var(--surface); border-radius: 0 10px 10px 0; background: var(--c); font-size: 0.85rem; font-weight: 700; transition: transform 0.7s var(--bounce); }
+.ticket-stub::after { content: "Admit one"; width: min-content; text-align: center; line-height: 1.15; }
+.ticket:has(:checked) .ticket-stub { transform: translate(6px, 8px) rotate(12deg); }
+.ticket:has(:checked) .ticket-stub::after { content: "Picked"; }
+.ticket:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
+
+/* A stamp on a decision. */
+.stamp { position: absolute; right: 0.9rem; top: 0.9rem; border: 4px solid currentColor; border-radius: 8px; padding: 0.1rem 0.6rem; font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: #3c7a00; transform: rotate(9deg); }
+.stamp[data-no] { color: #a5281a; }
+.stamp[data-fresh] { animation: stamp-slam 0.42s cubic-bezier(0.7, 0, 1, 0.6) both; }
+@keyframes stamp-slam { from { transform: translateY(-140px) scale(3.4) rotate(-6deg); opacity: 0; } 60% { opacity: 1; } }
+.stagger > [data-jolt] { animation: paper-jolt 0.4s 0.4s; }
+@keyframes paper-jolt { 25% { transform: translateY(7px) rotate(0.8deg) scale(0.985); } 60% { transform: translateY(-3px) rotate(-0.6deg); } }
+
+/* Dinner under lids. */
+.plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0.75rem -1rem 0; padding: 0 1rem 0.5rem; overflow-x: clip; }
+.plates button { display: block; width: 100%; text-align: center; }
+.plates svg { display: block; width: 100%; max-width: 132px; height: auto; margin: 0 auto; overflow: visible; }
+.plate-lid { transform-origin: 118px 78px; transition: transform 0.6s var(--bounce); }
+.plates [aria-expanded="true"] .plate-lid { transform: rotate(62deg) translateY(-10px); }
+.plate-food { transform: scale(0.3); transform-origin: 66px 78px; opacity: 0; transition: transform 0.5s 0.08s var(--bounce), opacity 0.15s 0.05s; }
+.plates [aria-expanded="true"] .plate-food { transform: none; opacity: 1; }
+
+/* ── Display and accessibility preferences (D-056), set per device on <html>. ── */
+html[data-text="large"] { font-size: 112.5%; }
+html[data-text="larger"] { font-size: 125%; }
+html[data-contrast="high"] {
+  --text-muted: #d5d9de;
+  --border: #4b535c;
+  --border-strong: #a3aab4;
+  --surface: #12161a;
+}
+/* Light mode (D-075, BR-UX-01): chosen in Display, or "Match my phone". Warm neutral canvas, the BRD's ink #191C24 for
+   text, lime stays a fill with dark text on it; lime-as-text becomes dark olive. Every text pair passes WCAG AA. */
+html[data-theme="light"] {
+  --bg: #f5f4ee;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #ebeae3;
+  --text: #191c24;
+  --text-muted: #545a64;
+  --border: #dcdad1;
+  --border-strong: #7b818b;
+  --accent: #c6ff00;
+  --accent-ink: #191c24;
+  --accent-soft: #ecf8c8;
+  --accent-text: #4a6500;
+  --positive: #1e6b34;
+  --negative: #b42318;
+  --warning: #7a5200;
+  --warning-soft: #fbefd2;
+  --danger: #b42318;
+  --focus: #4a6500;
+  --inverse-surface: #191c24;
+  --inverse-text: #f8f9f4;
+  --gold: #ffd67a;
+  --gold-soft: #fbf0d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] {
+    --bg: #f5f4ee;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-sunken: #ebeae3;
+    --text: #191c24;
+    --text-muted: #545a64;
+    --border: #dcdad1;
+    --border-strong: #7b818b;
+    --accent: #c6ff00;
+    --accent-ink: #191c24;
+    --accent-soft: #ecf8c8;
+    --accent-text: #4a6500;
+    --positive: #1e6b34;
+    --negative: #b42318;
+    --warning: #7a5200;
+    --warning-soft: #fbefd2;
+    --danger: #b42318;
+    --focus: #4a6500;
+    --inverse-surface: #191c24;
+    --inverse-text: #f8f9f4;
+    --gold: #ffd67a;
+    --gold-soft: #fbf0d6;
+    color-scheme: light;
+  }
+}
+html[data-theme="light"] .text-gold { color: #7a5200; }
+html[data-theme="light"][data-contrast="high"] { --text-muted: #3d424a; --border: #b9b7ad; --border-strong: #5b616b; }
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] .text-gold { color: #7a5200; }
+  html[data-theme="system"][data-contrast="high"] { --text-muted: #3d424a; --border: #b9b7ad; --border-strong: #5b616b; }
+}
+/* Plain-language mode: plain labels replace the jokey ones, and jokes are hidden. */
+html[data-plain] .fun-only,
+html[data-plain] .joke { display: none !important; }
+html:not([data-plain]) .plain-only { display: none !important; }
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

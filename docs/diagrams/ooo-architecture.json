@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "OOO: system architecture",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "request-path",
+        "label": "A resident's request",
+        "focus": [
+          "residents",
+          "proxy",
+          "app",
+          "domain",
+          "pg"
+        ],
+        "note": "Every page and form goes through the session check, the Next.js app and one Postgres function guarded by RLS."
+      },
+      {
+        "id": "sign-in",
+        "label": "Sign-in",
+        "focus": [
+          "residents",
+          "app",
+          "auth",
+          "email",
+          "proxy"
+        ],
+        "note": "Invite-only magic-link codes from Supabase Auth; the proxy verifies the session on every request."
+      },
+      {
+        "id": "background",
+        "label": "Push and the Intern",
+        "focus": [
+          "pg",
+          "app",
+          "push",
+          "llm"
+        ],
+        "note": "pg_cron asks the app to send due pushes; the AI Intern only drafts proposals a resident confirms."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "llm",
+      "type": "external",
+      "label": "AI provider",
+      "sublabel": "Gemini, OpenAI-compatible",
+      "pos": [
+        270,
+        110
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "optional"
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Supabase Auth",
+      "sublabel": "magic link \u00b7 email code",
+      "pos": [
+        830,
+        110
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "sign-up off"
+    },
+    {
+      "id": "email",
+      "type": "external",
+      "label": "Email sender",
+      "sublabel": "sign-in codes",
+      "pos": [
+        1100,
+        110
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "residents",
+      "type": "frontend",
+      "label": "Residents' phones",
+      "sublabel": "PWA \u00b7 3 equal members",
+      "pos": [
+        20,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "proxy",
+      "type": "security",
+      "label": "proxy.ts",
+      "sublabel": "session check",
+      "pos": [
+        270,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "Next.js 16 app",
+      "sublabel": "pages \u00b7 server actions \u00b7 routes",
+      "pos": [
+        540,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "Vercel lhr1"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "RLS \u00b7 RPCs \u00b7 audit \u00b7 pg_cron",
+      "pos": [
+        830,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "database",
+      "label": "Storage",
+      "sublabel": "private buckets",
+      "pos": [
+        1100,
+        300
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "backend",
+      "label": "Domain core",
+      "sublabel": "src/domain \u00b7 pure rules",
+      "pos": [
+        540,
+        500
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "push",
+      "type": "external",
+      "label": "Push services",
+      "sublabel": "Apple \u00b7 FCM \u00b7 Mozilla",
+      "pos": [
+        270,
+        500
+      ],
+      "size": [
+        150,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Vercel (Hobby)",
+      "wraps": [
+        "proxy",
+        "app",
+        "domain"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Supabase (Free)",
+      "wraps": [
+        "auth",
+        "pg",
+        "storage"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "https",
+      "from": "residents",
+      "to": "proxy",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "session",
+      "from": "proxy",
+      "to": "app",
+      "label": "verified",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rpc",
+      "from": "app",
+      "to": "pg",
+      "label": "user JWT \u00b7 RPC",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rules",
+      "from": "app",
+      "to": "domain",
+      "label": "validate",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        668,
+        450
+      ]
+    },
+    {
+      "id": "files",
+      "from": "pg",
+      "to": "storage",
+      "label": "file rows"
+    },
+    {
+      "id": "signin",
+      "from": "app",
+      "to": "auth",
+      "label": "send code",
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "mail",
+      "from": "auth",
+      "to": "email",
+      "label": "SMTP"
+    },
+    {
+      "id": "intern",
+      "from": "app",
+      "to": "llm",
+      "label": "draft only",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "right"
+    },
+    {
+      "id": "send-push",
+      "from": "app",
+      "to": "push",
+      "label": "Web Push",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One app, one database",
+      "items": [
+        "Next.js 16 on Vercel, Supabase Postgres as the source of truth",
+        "Money and shared writes run in one Postgres function each",
+        "TMDB feeds movie night; the MCP endpoint is built but not live"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Background work",
+      "items": [
+        "pg_cron + pg_net call /api/push/sweep every 5 minutes",
+        "The sweep sends due pushes and purges old vault files"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Security",
+      "items": [
+        "RLS on every table; one role: member",
+        "AI drafts need a resident's confirm with a signed token",
+        "Files in private buckets, served by short-lived signed URLs"
+      ]
+    }
+  ]
+}
